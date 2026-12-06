@@ -1556,7 +1556,7 @@ function solveCube(cubie, budgetSlice) {
 }
 
 // ---------------------------------------------------------------------- main
-const TOTAL_NODES = 85000000;
+const TOTAL_NODES = 50000000;
 
 function moveName(m) {
   return FACES[FACE_OF[m]] + (m % 3 === 0 ? '' : m % 3 === 1 ? '2' : "'");
