@@ -20,26 +20,34 @@ Bounty: [Build the best Rubik's Cube solver](https://make.fun/bounty/rubiks-cube
 - **Two-phase search, pushed toward optimality.** Phase 1 drives the cube
   into the subgroup `<U, D, R2, F2, L2, B2>`; phase 2 finishes inside it.
   Instead of stopping at the first pair of phases, the search enumerates
-  phase-1 solutions by increasing length and finishes each subgroup state
-  with an optimal phase 2, keeping the shortest complete solution. Exact
-  breadth-first pruning tables (twist/slice, flip/slice, twist/flip for
-  phase 1; corner and edge permutation against slice permutation for
-  phase 2) plus a joint corner-permutation/twist distance, a corner/slice
-  distance, and two six-edge projection distances keep the enumeration
-  small. Phase 2 is meet-in-the-middle: a breadth-first table holds every
-  subgroup state within seven moves of solved, so finishing a leaf only
-  searches the moves before the table takes over.
-- **Views and pre-moves.** Twelve views of the cube (three choices of the
-  phase-1 axis, each also inverted and mirrored) share one incumbent,
-  each combined with a short pre-move sequence of U/D turns that shifts
-  which phase-1 length the winning decomposition sits at. Walks advance
-  in lockstep by effective level, and a walk that exhausts every level
-  that could beat the incumbent proves it optimal.
+  phase-1 solutions level by level and finishes subgroup states in order
+  of their estimated total length, keeping the shortest complete
+  solution. Exact breadth-first pruning tables (twist/slice, flip/slice,
+  twist/flip for phase 1; corner and edge permutation against slice
+  permutation for phase 2) plus a joint corner-permutation/twist
+  distance, a corner/slice distance, and two six-edge projection
+  distances keep the enumeration small; corner and edge coordinates are
+  derived lazily, only for nodes the cheap phase-1 bound lets through.
+  Phase 2 is meet-in-the-middle: a breadth-first table holds every
+  subgroup state within seven moves of solved, and a cache of exact
+  phase-2 distances beyond the table makes repeat leaves decode their
+  finish directly.
+- **Target-bound improvement over 144 walks.** Twelve views of the cube
+  (three choices of the phase-1 axis, each also inverted and mirrored),
+  each combined with a short pre-move sequence of U/D turns, share one
+  incumbent. The improvement search aims two moves below the incumbent
+  rather than one — the tighter bound prunes harder, so its trees are
+  several times smaller — and loosens by one when every walk completes
+  the target without improving. Walks advance breadth-first by effective
+  level through the shallow levels; past them, a walk that already
+  produced a leaf estimating below the incumbent earns its deep levels
+  ahead of the breadth-first order. A walk that exhausts every level
+  that could beat the target proves no solution at the target exists.
 - **Deterministic node budget.** The search budgets counted nodes, never
   the wall clock, so two executions write byte-identical outputs. The
-  budget is spent in two passes — evenly first, then on the cubes with
-  the most headroom left — and is sized to finish the whole set well
-  inside the 60-second wall.
+  budget is spent in eight passes weighted by each cube's headroom and
+  the score a one-move improvement would gain, and is sized to finish
+  the whole set well inside the 60-second wall.
 
 ## Layout
 
